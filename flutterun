@@ -1,0 +1,21 @@
+#!/bin/bash
+
+FILE_FI="/tmp/flutter_input"
+
+if ! [ -p "$FILE_FI" ]; then
+  mkfifo "$FILE_FI"
+fi
+
+# Kill any existing Flutter processes
+pkill -f "flutter run"
+
+# Run Flutter with input redirection
+flutter run -d macos < "$FILE_FI" &
+echo "Starting process..."
+sleep 3
+echo "r" > "$FILE_FI"
+
+# For hot reload (faster, preserves state)
+find lib -name "*.dart" | entr -p sh -c '
+    echo "r" > /tmp/flutter_input
+'
